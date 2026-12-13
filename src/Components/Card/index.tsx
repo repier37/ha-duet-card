@@ -15,6 +15,9 @@ import { percentComplete } from "../Stats/utils";
 import { printerState, statusInfo, isJobRunning } from '../../Utils/Status';
 import Actions from '../Actions';
 
+// three.js is big: only downloaded when the 3D view is enabled
+const Twin3D = React.lazy(() => import(/* webpackChunkName: "twin3d" */ '../Twin3D'));
+
 
 const Card = ({ }) => {
 
@@ -165,6 +168,14 @@ const Card = ({ }) => {
 
                 {
                     hidden ? null : <Actions />
+                }
+
+                {
+                    config.twin_3d && !hidden ? (
+                        <React.Suspense fallback={<p style={{ opacity: 0.6 }}>Chargement de la vue 3D…</p>}>
+                            <Twin3D />
+                        </React.Suspense>
+                    ) : null
                 }
 
             </div>

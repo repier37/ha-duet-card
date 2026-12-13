@@ -57,6 +57,8 @@ export type ThreedyConfig = {
     vertical?: boolean;
     round?: boolean;
     printer_config?: any;
+    twin_3d?: boolean;         // 3D view of the part (needs hass-Duet3D >= 0.3.0)
+    twin_height?: number;      // height of the 3D view in px (default 320)
 }
 
 

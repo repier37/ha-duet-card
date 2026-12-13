@@ -23,6 +23,7 @@ This card has been taken from https://github.com/dangreco/threedy and has been m
 
 - Live animation of 3D printer (new `CoreXY` view driven by the real X/Y/Z position)
 - Pause / resume / cancel buttons (hass-Duet3D >= 0.2.0)
+- Optional 3D digital twin of the part being printed (`twin_3d: true`, hass-Duet3D >= 0.3.0)
 - File thumbnail, current/total layer, file name, target temperatures
 - French labels and a colour for every RRF state, "offline" instead of a crash
 - Live camera view
@@ -71,7 +72,9 @@ monitored:
 # optionals
 show_thumbnail: true        # camera.<name>_thumbnail next to the %
 show_actions: true          # button.<name>_pause / _resume / _cancel
-printer_config:             # CoreXY only, if the axis limits are not reported
+twin_3d: false              # 3D view: printed part, current layer, nozzle (hass-Duet3D >= 0.3.0)
+twin_height: 320            # height of the 3D view (px)
+printer_config:             # CoreXY and 3D view, if the axis limits are not reported
   x: 300
   y: 300
   z: 300
