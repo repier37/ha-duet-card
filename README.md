@@ -2,8 +2,7 @@
 ## Home Asssistant card for duet 3D printers (via duet integration)
 This card has been taken from https://github.com/dangreco/threedy and has been made compatible with the duet integration. Most of the work has not been done by me.
 
-![Featured](https://github.com/repier37/ha-duet-card/raw/master/screenshots/active.png)
-
+<img width="484" height="479" alt="image" src="https://github.com/user-attachments/assets/5be1a739-9d44-436b-9fd4-0810f0e2d721" />
 # Table of Contents
 - [Features](#features)
 - [Prerequisites](#prerequisites)
