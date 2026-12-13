@@ -2,7 +2,8 @@
 ## Home Asssistant card for duet 3D printers (via duet integration)
 This card has been taken from https://github.com/dangreco/threedy and has been made compatible with the duet integration. Most of the work has not been done by me.
 
-<img width="484" height="479" alt="image" src="https://github.com/user-attachments/assets/5be1a739-9d44-436b-9fd4-0810f0e2d721" />
+![Featured](https://github.com/repier37/ha-duet-card/raw/master/screenshots/active.png)
+
 # Table of Contents
 - [Features](#features)
 - [Prerequisites](#prerequisites)
@@ -73,6 +74,8 @@ show_thumbnail: true        # camera.<name>_thumbnail next to the %
 show_actions: true          # button.<name>_pause / _resume / _cancel
 twin_3d: false              # 3D view: printed part, current layer, nozzle (hass-Duet3D >= 0.3.0)
 twin_height: 320            # height of the 3D view (px)
+filament_color: '#e9e4d8'   # colour of the part (2D and 3D), default natural PLA
+bed_color: '#b8925a'        # colour of the print sheet, default textured PEI
 printer_config:             # CoreXY and 3D view, if the axis limits are not reported
   x: 300
   y: 300

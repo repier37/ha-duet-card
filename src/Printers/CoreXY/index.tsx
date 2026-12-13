@@ -3,6 +3,7 @@ import ThreedyContext from '../../Contexts/ThreedyContext';
 import { getEntity } from '../../Utils/HomeAssistant';
 import { getEntityName, numericState } from '../../Components/Stats/utils';
 import { printerState, isJobRunning } from '../../Utils/Status';
+import { filamentColor, bedColor, shade } from '../../Utils/Material';
 
 /**
  * CoreXY with a bed moving in Z (like the DBot), seen from the front.
@@ -55,6 +56,29 @@ const CoreXY = ({ printerConfig }) => {
 
     const partWidth = Math.max(10, W * 0.3);
 
+    // real front silhouette of the part (hass-Duet3D >= 0.3.1): [[z, xmin, xmax], ...]
+    const progress = getEntity(hass, getEntityName(config, 'FileProgress'));
+    const profile: number[][] | undefined = progress && Array.isArray(progress.attributes.toolpath_profile)
+        ? progress.attributes.toolpath_profile : undefined;
+    const fill = filamentColor(config);
+    const outline = shade(fill, 0.6);
+
+    // polygon in "bed" coordinates: y = TOP - z, up to height maxZ
+    const silhouette = (rows: number[][], maxZ: number) => {
+        const kept = rows.filter(r => r[0] <= maxZ + 1e-6);
+        if (kept.length === 0) return '';
+        const pts: string[] = [];
+        let prevZ = 0;
+        kept.forEach(([z, lo]) => { pts.push(`${lo - rx.min},${TOP - prevZ}`, `${lo - rx.min},${TOP - z}`); prevZ = z; });
+        for (let i = kept.length - 1; i >= 0; i--) {
+            const [z, , hi] = kept[i];
+            const below = i > 0 ? kept[i - 1][0] : 0;
+            pts.push(`${hi - rx.min},${TOP - z}`, `${hi - rx.min},${TOP - below}`);
+        }
+        return pts.map(p => p.split(',').map((v, i) => i === 0 ? (parseFloat(v) + M).toFixed(1) : parseFloat(v).toFixed(1)).join(',')).join(' ');
+    };
+    const partTop = profile && profile.length ? profile[profile.length - 1][0] : 0;
+
     return (
         <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
             <svg viewBox={`0 0 ${viewW} ${viewH}`} style={{ width: '100%', maxHeight: 260 }} preserveAspectRatio="xMidYMid meet">
@@ -68,12 +92,21 @@ const CoreXY = ({ printerConfig }) => {
 
                 {/* bed + printed part: move down with Z */}
                 <g style={{ ...MOVE, transform: `translateY(${bedZ}px)` }}>
-                    {running && bedZ > 0 ? (
+                    {profile && profile.length ? (
+                        <>
+                            {/* whole part, still to print: outline only */}
+                            <polygon points={silhouette(profile, partTop)} fill="none"
+                                     stroke={outline} strokeWidth={0.8} strokeDasharray="3 2" opacity={0.6} />
+                            {/* printed so far, up to the nozzle */}
+                            <polygon points={silhouette(profile, running ? bedZ : partTop)}
+                                     fill={fill} stroke={outline} strokeWidth={0.8} />
+                        </>
+                    ) : running && bedZ > 0 ? (
                         <rect x={M + (W - partWidth) / 2} y={TOP - bedZ} width={partWidth} height={bedZ}
-                              fill="var(--primary-color, #03a9f4)" opacity={0.85} rx={2}
+                              fill={fill} stroke={outline} strokeWidth={0.8} rx={2}
                               style={{ transition: 'all 4.5s linear' }} />
                     ) : null}
-                    <rect x={M - 6} y={TOP} width={W + 12} height={7} rx={3} fill="#999" />
+                    <rect x={M - 6} y={TOP} width={W + 12} height={7} rx={3} fill={bedColor(config)} />
                 </g>
 
                 {/* print head: moves with X */}

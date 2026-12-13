@@ -4,6 +4,7 @@ import { getEntity } from '../../Utils/HomeAssistant';
 import { getEntityName, numericState } from '../Stats/utils';
 import { printerState, isJobRunning } from '../../Utils/Status';
 import { TwinScene, Toolpath, parseToolpath, Volume } from './Scene';
+import { filamentColor, bedColor } from '../../Utils/Material';
 
 /**
  * Digital twin: the part being printed in 3D, from the toolpath served by
@@ -26,17 +27,13 @@ const download = async (hass, url: string): Promise<ArrayBuffer> => {
     return response.arrayBuffer();
 };
 
-const cssColor = (name: string, fallback: string) => {
-    const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-    return value || fallback;
-};
-
 const Twin3D = () => {
     const { hass, config } = useContext(ThreedyContext);
     const container = useRef<HTMLDivElement>(null);
     const scene = useRef<TwinScene>();
     const [toolpath, setToolpath] = useState<Toolpath>();
     const [message, setMessage] = useState<string>();
+    const [sceneVersion, setSceneVersion] = useState(0);
 
     const progressEntity = getEntity(hass, getEntityName(config, 'FileProgress'));
     const attrs = progressEntity ? progressEntity.attributes : {};
@@ -57,12 +54,11 @@ const Twin3D = () => {
     useEffect(() => {
         if (!container.current) return;
         const twin = new TwinScene(container.current, {
-            printed: cssColor('--primary-color', '#03a9f4'),
-            layer: '#ff9800',
-            ghost: cssColor('--primary-color', '#03a9f4'),
-            text: cssColor('--primary-text-color', '#212121'),
+            filament: filamentColor(config),
+            bed: bedColor(config),
         });
         scene.current = twin;
+        setSceneVersion(v => v + 1);
         const observer = new ResizeObserver(() => twin.resize());
         observer.observe(container.current);
         return () => {
@@ -70,11 +66,11 @@ const Twin3D = () => {
             twin.dispose();
             scene.current = undefined;
         };
-    }, []);
+    }, [config.filament_color, config.bed_color]);
 
     useEffect(() => {
         scene.current && scene.current.setVolume(volume);
-    }, [volume.x[0], volume.x[1], volume.y[0], volume.y[1], volume.z[1]]);
+    }, [sceneVersion, volume.x[0], volume.x[1], volume.y[0], volume.y[1], volume.z[1]]);
 
     // download the toolpath once per file
     useEffect(() => {
@@ -100,25 +96,25 @@ const Twin3D = () => {
 
     useEffect(() => {
         scene.current && scene.current.setToolpath(toolpath);
-    }, [toolpath]);
+    }, [sceneVersion, toolpath]);
 
     // progress: exact position in the file while a job runs, whole part otherwise
     const running = isJobRunning(state);
     useEffect(() => {
         if (!scene.current || !toolpath) return;
         scene.current.setProgress(isNaN(filePosition) ? 0 : filePosition, !running);
-    }, [toolpath, filePosition, running]);
+    }, [sceneVersion, toolpath, filePosition, running]);
 
     const x = numericState(hass, getEntityName(config, 'X'));
     const y = numericState(hass, getEntityName(config, 'Y'));
     const z = numericState(hass, getEntityName(config, 'Z'));
     useEffect(() => {
         scene.current && scene.current.setNozzle(x, y, z);
-    }, [x, y, z]);
+    }, [sceneVersion, x, y, z]);
 
     return (
         <div style={{ position: 'relative', width: '100%', height: config.twin_height || 320, boxSizing: 'border-box', padding: '0 16px 16px 16px' }}>
-            <div ref={container} style={{ width: '100%', height: '100%', borderRadius: 12, overflow: 'hidden', background: 'rgba(127,127,127,0.08)' }} />
+            <div ref={container} style={{ width: '100%', height: '100%', borderRadius: 12, overflow: 'hidden' }} />
             {message ? (
                 <p style={{ position: 'absolute', left: 0, right: 0, top: '45%', textAlign: 'center', margin: 0, opacity: 0.7, pointerEvents: 'none' }}>
                     {message}
