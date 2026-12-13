@@ -43,7 +43,6 @@ type YesNoSelectProps = {
 
 const YesNoSelect: React.FC<YesNoSelectProps> = ({ placeholder, initial, onSelect = (s) => { } }) => {
 
-    console.log("YesNoSelect Initial", initial);
     const options = [
         {key: "Yes", value: true},
         {key: "No", value: false}
@@ -68,7 +67,6 @@ const YesNoSelect: React.FC<YesNoSelectProps> = ({ placeholder, initial, onSelec
         onSelect(option.value)
         hideOptions();
 
-        console.log("Set option", option);
     }
 
     return (

@@ -16,7 +16,14 @@ const styles = {
         display: 'flex',
         justifyContent: 'center',
         alignItems: 'center',
+        gap: 12,
         marginBottom: 20
+    },
+    Thumbnail: {
+        width: 56,
+        height: 56,
+        objectFit: 'contain',
+        borderRadius: 8,
     },
     PercentText: {
         margin: 0,
@@ -53,4 +60,4 @@ const styles = {
     }
 }
 
-export default styles;
+export default styles;

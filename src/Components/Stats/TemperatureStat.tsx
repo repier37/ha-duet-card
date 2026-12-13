@@ -57,30 +57,39 @@ const convertTemperature = (
  * @param config
  */
 const temperature = (
-    temperatureEntity: HassEntity,
-    config: ThreedyConfig
+    temperatureEntity: HassEntity | undefined,
+    config: ThreedyConfig,
+    targetEntity?: HassEntity
 ) => {
-    if(!temperatureEntity){
+    if (!temperatureEntity) {
         return "-";
     }
     const t: number = parseFloat(temperatureEntity.state);
+    if (isNaN(t)) {
+        return "-";
+    }
     const u: ThreedyTemperatureUnit = temperatureUnitFromEntity(temperatureEntity);
-    const tc: number = convertTemperature(t, u, config.temperature_unit || u);
+    const unit = config.temperature_unit || u;
+    const format = (value: number) => config.round_temperature ? `${Math.round(value)}` : value.toFixed(1);
+    const current = format(convertTemperature(t, u, unit));
 
-    return `${
-        config.round_temperature ? Math.round(tc) : tc.toFixed(2)
-    }°${config.temperature_unit || u}`
-
+    // "current / target" while heating, only "current" when off
+    const target = targetEntity ? parseFloat(targetEntity.state) : NaN;
+    if (!isNaN(target) && target > 0) {
+        return `${current} / ${format(convertTemperature(target, u, unit))}°${unit}`;
+    }
+    return `${current}°${unit}`;
 }
 
 
 type TemperatureStatProps = {
     name: string,
-    temperatureEntity: HassEntity,
+    temperatureEntity?: HassEntity,
+    targetEntity?: HassEntity,
     config: ThreedyConfig
 }
 
-const TemperatureStat: React.FC<TemperatureStatProps> = ({name, temperatureEntity, config}) => {
+const TemperatureStat: React.FC<TemperatureStatProps> = ({name, temperatureEntity, targetEntity, config}) => {
 
 
     return (
@@ -89,7 +98,8 @@ const TemperatureStat: React.FC<TemperatureStatProps> = ({name, temperatureEntit
             value={
                 temperature(
                     temperatureEntity,
-                    config
+                    config,
+                    targetEntity
                 )
             }
         />

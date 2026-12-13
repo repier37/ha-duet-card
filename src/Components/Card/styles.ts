@@ -55,6 +55,10 @@ const styles = {
         margin: 0,
         color: 'var(--primary-text-color)',
     },
+    HeaderStatus: {
+        fontSize: 14,
+        margin: '0 0 0 10px',
+    },
     Content: {
         width: '100%',
         display: 'flex',

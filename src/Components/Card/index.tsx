@@ -11,8 +11,9 @@ import Stats from '../Stats';
 
 import styles from './styles';
 import Camera from "../Camera";
-import {getEntityName, percentComplete} from "../Stats/utils";
-import { ThreedyCondition } from '../../types';
+import { percentComplete } from "../Stats/utils";
+import { printerState, statusInfo, isJobRunning } from '../../Utils/Status';
+import Actions from '../Actions';
 
 
 const Card = ({ }) => {
@@ -48,35 +49,17 @@ const Card = ({ }) => {
 
     const borderRadius = styles[theme] ? styles[theme].borderRadius : styles['Default'].borderRadius;
 
-    const state = (hass.states[getEntityName(config, ThreedyCondition.Status)]).state;
+    // never crash when the integration is offline / not loaded yet
+    const state = printerState(hass, config);
+    const status = statusInfo(state);
     const light_on = config.light_entity ? (hass.states[config.light_entity] || {state: 'off'}).state === 'on' : false;
 
-    const neumorphicShadow = hass.themes.darkMode ? '-5px -5px 8px rgba(50, 50, 50,.2),5px 5px 8px rgba(0,0,0,.08)' : '-4px -4px 8px rgba(255,255,255,.5),5px 5px 8px rgba(0,0,0,.03)'
+    const neumorphicShadow = hass.themes && hass.themes.darkMode ? '-5px -5px 8px rgba(50, 50, 50,.2),5px 5px 8px rgba(0,0,0,.08)' : '-4px -4px 8px rgba(255,255,255,.5),5px 5px 8px rgba(0,0,0,.03)'
     const defaultShadow = 'var( --ha-card-box-shadow, 0px 2px 1px -1px rgba(0, 0, 0, 0.2), 0px 1px 1px 0px rgba(0, 0, 0, 0.14), 0px 1px 3px 0px rgba(0, 0, 0, 0.12) )'
 
-    const hidden = state !== 'processing' && !hiddenOverride;
-    var statusColor ="#ffc107";
-    switch (state) {
-        case 'processing':
-            statusColor="#4caf50";
-            break;
-        case 'unknown':
-            statusColor = "#f44336";
-            break;
-        case "idle":
-            statusColor="#00bcd4";
-            break;
-        default:
-            statusColor = "#ffc107"
-    }
-    // const statusColor =
-    //     state === 'processing' ?
-    //         "#4caf50"
-    //         : state === 'unknown' ?
-    //             "#f44336"
-    //             : state === 'idle' ?
-    //                 "#00bcd4"
-    //                 : "#ffc107"
+    // folded outside a job (paused included), unless the user unfolds it
+    const hidden = !isJobRunning(state) && !hiddenOverride;
+    const statusColor = status.color;
 
     return (
         <motion.div
@@ -125,7 +108,8 @@ const Card = ({ }) => {
                                 backgroundColor: statusColor
                             }}
                         />
-                        <p style={{ ...styles.HeaderText }}>{ config.name || '(no name)' }</p>
+                        <p style={{ ...styles.HeaderText }}>{ config.name || '(sans nom)' }</p>
+                        <p style={{ ...styles.HeaderStatus, color: statusColor }}>{ status.label }</p>
                     </button>
 
                     {
@@ -162,7 +146,7 @@ const Card = ({ }) => {
                         />
                         {
                             vertical ? (
-                                <p style={{ width: '50%', fontSize: 36, textAlign: 'center', fontWeight: 'bold' }}>{round ? Math.round(percent) : percent}%</p>
+                                <p style={{ width: '50%', fontSize: 36, textAlign: 'center', fontWeight: 'bold' }}>{round ? Math.round(percent) : percent.toFixed(1)}%</p>
                             ) : null
                         }
                     </div>
@@ -178,6 +162,10 @@ const Card = ({ }) => {
                         <Stats showPercent={!vertical} />
                     </div>
                 </motion.div>
+
+                {
+                    hidden ? null : <Actions />
+                }
 
             </div>
 

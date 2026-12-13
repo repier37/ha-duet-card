@@ -21,7 +21,10 @@ This card has been taken from https://github.com/dangreco/threedy and has been m
 ## Features
 ---
 
-- Live animation of 3D printer
+- Live animation of 3D printer (new `CoreXY` view driven by the real X/Y/Z position)
+- Pause / resume / cancel buttons (hass-Duet3D >= 0.2.0)
+- File thumbnail, current/total layer, file name, target temperatures
+- French labels and a colour for every RRF state, "offline" instead of a crash
 - Live camera view
 - Current states of various duet sensors
 - Tap to show/hide when printer is idle
@@ -52,18 +55,26 @@ This card has been taken from https://github.com/dangreco/threedy and has been m
 
 ```yaml
 # required
-type: 'custom:threedy-card'
-base_entity: 'sensor.ender_3_v2'
-name: 'Ender 3 v2'
-printer_type: I3
+type: 'custom:duet-card'
+base_entity: 'sensor.dbot'
+name: 'DBot'
+printer_type: CoreXY        # I3, Cantilever or CoreXY
 monitored:
   - Status
   - ETA
   - Elapsed
   - Remaining
+  - Layer                   # needs hass-Duet3D >= 0.2.0
+  - File
   - Hotend
   - Bed
-# optionals  
+# optionals
+show_thumbnail: true        # camera.<name>_thumbnail next to the %
+show_actions: true          # button.<name>_pause / _resume / _cancel
+printer_config:             # CoreXY only, if the axis limits are not reported
+  x: 300
+  y: 300
+  z: 300
 theme: 'Default'
 font: 'Roboto'
 scale: 1.0
@@ -81,11 +92,11 @@ Example usage as follows:
 ```yaml
 type: 'custom:mod-card'
 style: |
-  threedy-card > div {
+  duet-card > div {
     box-shadow: none !important;
   }
 card:
-  type: 'custom:threedy-card'
+  type: 'custom:duet-card'
     .
     .
     .

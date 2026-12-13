@@ -1,11 +1,22 @@
 import React, { useContext } from 'react';
 import ThreedyContext from '../../Contexts/ThreedyContext';
+import { getEntity } from '../../Utils/HomeAssistant';
 
 import styles from './styles';
-import {percentComplete, renderStats} from "./utils";
+import {getEntityName, percentComplete, renderStats} from "./utils";
 
 type StatsProps = {
     showPercent?: boolean
+};
+
+/** Thumbnail of the file being printed (camera.<name>_thumbnail of the integration). */
+const Thumbnail = ({ hass, config }) => {
+    if (config.show_thumbnail === false || !config.base_entity) return null;
+    const camera = getEntity(hass, config.base_entity.replace(/^sensor\./, 'camera.') + '_thumbnail');
+    if (!camera || camera.state === 'unavailable' || !camera.attributes.entity_picture) return null;
+    const file = getEntity(hass, getEntityName(config, 'File'));
+    const url = `${camera.attributes.entity_picture}&file=${encodeURIComponent(file ? file.state : '')}`;
+    return <img src={url} style={{ ...styles.Thumbnail }} alt="" />;
 };
 
 const Stats: React.FC<StatsProps> = ({ showPercent = true }) => {
@@ -23,7 +34,8 @@ const Stats: React.FC<StatsProps> = ({ showPercent = true }) => {
             {
                 showPercent ? (
                     <div style={{ ...styles.Percent }}>
-                        <p style={{ ...styles.PercentText }}>{round ? Math.round(percent) : percent}%</p>
+                        <Thumbnail hass={hass} config={config} />
+                        <p style={{ ...styles.PercentText }}>{round ? Math.round(percent) : percent.toFixed(1)}%</p>
                     </div>
                 ) : (null)
             }
@@ -34,8 +46,6 @@ const Stats: React.FC<StatsProps> = ({ showPercent = true }) => {
             </div>
         </div>
     )
-
-
 }
 
 export default Stats;

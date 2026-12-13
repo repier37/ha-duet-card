@@ -3,6 +3,7 @@ import ThreedyContext from '../../Contexts/ThreedyContext';
 import Cantilever from '../../Printers/Cantilever';
 import Defaults from '../../Printers/Defaults';
 import I3 from '../../Printers/I3';
+import CoreXY from '../../Printers/CoreXY';
 
 import styles from './styles';
 
@@ -22,6 +23,8 @@ const PrinterView = ({ toggleVideo, hasCamera, style }) => {
                 return I3
             case 'Cantilever':
                 return Cantilever
+            case 'CoreXY':
+                return CoreXY
             default:
                 return I3
         }

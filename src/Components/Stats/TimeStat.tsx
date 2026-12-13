@@ -1,6 +1,7 @@
 import React, {useEffect, useState} from "react";
 import {HassEntity} from "home-assistant-js-websocket";
 import {ThreedyCondition, ThreedyConfig} from "../../types";
+import { isJobRunning } from "../../Utils/Status";
 import Stat from "./Stat";
 import moment from 'moment';
 
@@ -8,21 +9,14 @@ const formatDuration = (
     time: number,
     round: boolean
 ) => {
-    return (
-        round ? moment.duration(time, "seconds").humanize() : (() => {
-
-            const t = moment.duration(time, 'seconds');
-
-            const d = t.days();
-            const h = t.hours();
-            const m = t.minutes();
-            const s = t.seconds();
-
-
-            return `${d > 0 ? `${d}d` : ''}${h > 0 ? ` ${h}h` : ''}${m > 0 ? ` ${m}m` : ''}${s > 0 ? ` ${s}s` : ''}`
-
-        })()
-    )
+    if (round) return moment.duration(time, "seconds").humanize();
+    const t = moment.duration(Math.max(0, time), 'seconds');
+    const d = Math.floor(t.asDays());
+    const h = t.hours();
+    const m = t.minutes();
+    const s = t.seconds();
+    const text = `${d > 0 ? `${d}j ` : ''}${h > 0 ? `${h}h ` : ''}${m > 0 ? `${m}min ` : ''}${d === 0 && h === 0 ? `${s}s` : ''}`;
+    return text.trim() || '0s';
 }
 
 const renderTime = (
@@ -30,69 +24,55 @@ const renderTime = (
     condition: ThreedyCondition,
     config: ThreedyConfig
 ) => {
-
     const r = config.round_time;
-
     switch (condition) {
         case ThreedyCondition.Remaining:
-            return formatDuration(time, r)
-        case ThreedyCondition.ETA:
-            return moment().add(time, 'seconds').format(config.use_24hr ? "HH:mm" : "h:mm a")
         case ThreedyCondition.Elapsed:
             return formatDuration(time, r)
+        case ThreedyCondition.ETA:
+            return moment().add(time, 'seconds').format(config.use_24hr === false ? "h:mm a" : "HH:mm")
         default:
-            return '<unknown>'
+            return '-'
     }
 }
 
-const getTotalSeconds = (
-    timeEntity: HassEntity,
-    config: ThreedyConfig
-) => { 
-        return timeEntity.state*60;
+/** The integration gives minutes; undefined when missing / unavailable. */
+const getTotalSeconds = (timeEntity?: HassEntity): number | undefined => {
+    if (!timeEntity) return undefined;
+    const minutes = parseFloat(timeEntity.state);
+    return isNaN(minutes) ? undefined : Math.round(minutes * 60);
 }
 
-
 type TimeStatProps = {
-    timeEntity: HassEntity,
+    name: string,
+    timeEntity?: HassEntity,
     condition: ThreedyCondition
     config: ThreedyConfig,
     direction: number
     status: string
 }
 
-const TimeStat: React.FC<TimeStatProps> = ({timeEntity, condition, config, direction, status}) => {
-    const totalSeconds = getTotalSeconds(timeEntity, config);
-    const [ time, setTime ] = useState<number>(totalSeconds);
-    const [ lastIntervalId, setLastIntervalId ] = useState<number>(-1);
-
-    const incTime = () => setTime( time => (parseInt(time) + parseInt(direction)) );
-    //TODO CHANGE THIS AFTER DEBUG (should be !=)
-    const showEmpty = status != "processing";
+const TimeStat: React.FC<TimeStatProps> = ({name, timeEntity, condition, config, direction, status}) => {
+    const totalSeconds = getTotalSeconds(timeEntity);
+    const [ time, setTime ] = useState<number>(totalSeconds || 0);
+    // count between two refreshes only while really printing (not paused)
+    const ticking = status === 'processing' || status === 'simulating';
 
     useEffect(() => {
+        setTime(totalSeconds || 0);
+        if (!ticking || direction === 0) return;
+        const id = window.setInterval(() => setTime(t => t + direction), 1000);
+        return () => window.clearInterval(id);
+    }, [timeEntity && timeEntity.state, ticking]);
 
-        if (lastIntervalId !== -1) clearInterval(lastIntervalId);
-
-        setTime(getTotalSeconds(timeEntity, config));
-
-        const id = setInterval(
-            incTime,
-            1000
-        );
-
-        setLastIntervalId(id);
-
-    }, [timeEntity]);
+    const showEmpty = !isJobRunning(status) || totalSeconds === undefined;
 
     return (
         <Stat
-            name={condition}
-            value={ showEmpty ? "-" : renderTime(time, condition, config )}
+            name={name}
+            value={ showEmpty ? "-" : renderTime(time, condition, config) }
         />
     )
-
-
 }
 
 export default TimeStat;

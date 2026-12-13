@@ -1,6 +1,7 @@
 export enum ThreedyPrinter {
     I3 = "I3",
-    Cantilever = "Cantilever"
+    Cantilever = "Cantilever",
+    CoreXY = "CoreXY"
 }
 
 export enum ThreedyTheme {
@@ -16,7 +17,9 @@ export enum ThreedyCondition {
     Hotend2 = "Hotend2",
     Bed = "Bed",
     Remaining = "Remaining",
-    Progress = 'Progress'
+    Progress = 'Progress',
+    Layer = 'Layer',
+    File = 'File'
 
 }
 
@@ -49,6 +52,11 @@ export type ThreedyConfig = {
     power_entity?: string,
     camera_entity?: string,
     always_show?: boolean;
+    show_thumbnail?: boolean;   // default true: file thumbnail next to the %
+    show_actions?: boolean;     // default true: pause / resume / cancel buttons
+    vertical?: boolean;
+    round?: boolean;
+    printer_config?: any;
 }
 
 
