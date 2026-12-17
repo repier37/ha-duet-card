@@ -1,0 +1,46 @@
+import { Texts } from './en';
+
+export const cs: Texts = {
+    'stat.status': 'Stav',
+    'stat.eta': 'Konec tisku',
+    'stat.elapsed': 'Uplynulo',
+    'stat.remaining': 'Zbývá',
+    'stat.bed': 'Podložka',
+    'stat.hotend': 'Tryska',
+    'stat.hotend2': 'Tryska 2',
+    'stat.layer': 'Vrstva',
+    'stat.file': 'Soubor',
+
+    'status.processing': 'Tiskne',
+    'status.simulating': 'Simulace',
+    'status.pausing': 'Pozastavuje se',
+    'status.paused': 'Pozastaveno',
+    'status.resuming': 'Obnovuje se',
+    'status.cancelling': 'Ruší se',
+    'status.changingTool': 'Výměna nástroje',
+    'status.idle': 'Připravena',
+    'status.busy': 'Zaneprázdněna',
+    'status.starting': 'Spouští se',
+    'status.updating': 'Aktualizuje se',
+    'status.halted': 'Nouzové zastavení',
+    'status.off': 'Vypnuta',
+    'status.disconnected': 'Odpojena',
+    'status.offline': 'Offline',
+    'status.unknown': 'Neznámý',
+
+    'action.pause': 'Pozastavit',
+    'action.resume': 'Pokračovat',
+    'action.cancel': 'Zrušit',
+    'action.cancel_confirm': 'Zrušit probíhající tisk? Nepůjde v něm pokračovat.',
+
+    'card.no_name': '(bez názvu)',
+    'unit.day': 'd',
+
+    'twin.loading_view': 'Načítá se 3D pohled…',
+    'twin.integration_required': 'Je potřeba integrace Duet3D 0.3.0 nebo novější',
+    'twin.reading_gcode': 'Čte se G-code z Duetu…',
+    'twin.unreadable_gcode': 'G-code nelze přečíst',
+    'twin.no_print': 'Nic se netiskne',
+    'twin.loading_part': 'Načítá se model…',
+    'twin.part_unavailable': 'Model není dostupný ({error})',
+};

@@ -1,0 +1,46 @@
+import { Texts } from './en';
+
+export const fr: Texts = {
+    'stat.status': 'État',
+    'stat.eta': 'Fin prévue',
+    'stat.elapsed': 'Écoulé',
+    'stat.remaining': 'Restant',
+    'stat.bed': 'Plateau',
+    'stat.hotend': 'Buse',
+    'stat.hotend2': 'Buse 2',
+    'stat.layer': 'Couche',
+    'stat.file': 'Fichier',
+
+    'status.processing': 'Impression',
+    'status.simulating': 'Simulation',
+    'status.pausing': 'Mise en pause',
+    'status.paused': 'En pause',
+    'status.resuming': 'Reprise',
+    'status.cancelling': 'Annulation',
+    'status.changingTool': "Changement d'outil",
+    'status.idle': 'Prête',
+    'status.busy': 'Occupée',
+    'status.starting': 'Démarrage',
+    'status.updating': 'Mise à jour',
+    'status.halted': 'Arrêt d’urgence',
+    'status.off': 'Éteinte',
+    'status.disconnected': 'Déconnectée',
+    'status.offline': 'Hors ligne',
+    'status.unknown': 'Inconnu',
+
+    'action.pause': 'Pause',
+    'action.resume': 'Reprendre',
+    'action.cancel': 'Annuler',
+    'action.cancel_confirm': "Annuler l'impression en cours ? Elle ne pourra pas être reprise.",
+
+    'card.no_name': '(sans nom)',
+    'unit.day': 'j',
+
+    'twin.loading_view': 'Chargement de la vue 3D…',
+    'twin.integration_required': "L'intégration Duet3D 0.3.0 ou plus est nécessaire",
+    'twin.reading_gcode': 'Lecture du G-code sur la Duet…',
+    'twin.unreadable_gcode': 'G-code illisible',
+    'twin.no_print': 'Aucune impression',
+    'twin.loading_part': 'Chargement de la pièce…',
+    'twin.part_unavailable': 'Pièce indisponible ({error})',
+};
