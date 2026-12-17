@@ -10,6 +10,7 @@ This card has been taken from https://github.com/dangreco/threedy and has been m
 - [Installation](#installation)
 - [Config](#config)
 - [Example Config](#example-config)
+- [Languages](#languages)
 - [Custom Theming](#custom-theming)
 - [Limitations](#limitations)
 - [Screenshots](#screenshots)
@@ -25,7 +26,8 @@ This card has been taken from https://github.com/dangreco/threedy and has been m
 - Pause / resume / cancel buttons (hass-Duet3D >= 0.2.0)
 - Optional 3D digital twin of the part being printed (`twin_3d: true`, hass-Duet3D >= 0.3.0)
 - File thumbnail, current/total layer, file name, target temperatures
-- French labels and a colour for every RRF state, "offline" instead of a crash
+- A label and a colour for every RRF state, "offline" instead of a crash
+- Labels in the language of the Home Assistant user (English, French, Czech)
 - Live camera view
 - Current states of various duet sensors
 - Tap to show/hide when printer is idle
@@ -86,6 +88,12 @@ scale: 1.0
 round: false 
 always_show: true
 ```
+
+## Languages
+---
+The card uses the language selected in the Home Assistant user profile. English is used when the language is not translated yet.
+
+To add a language, copy `src/Translations/en.ts`, translate the values and add it to the list in `src/Translations/index.ts`.
 
 ## Custom Theming
 ---

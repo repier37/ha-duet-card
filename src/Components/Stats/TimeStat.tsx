@@ -1,34 +1,37 @@
 import React, {useEffect, useState} from "react";
 import {HassEntity} from "home-assistant-js-websocket";
-import {ThreedyCondition, ThreedyConfig} from "../../types";
+import {HomeAssistant, ThreedyCondition, ThreedyConfig} from "../../types";
 import { isJobRunning } from "../../Utils/Status";
+import { cardLanguage, localize } from "../../Translations";
 import Stat from "./Stat";
 import moment from 'moment';
 
 const formatDuration = (
     time: number,
-    round: boolean
+    round: boolean,
+    hass: HomeAssistant
 ) => {
-    if (round) return moment.duration(time, "seconds").humanize();
+    if (round) return moment.duration(time, "seconds").locale(cardLanguage(hass)).humanize();
     const t = moment.duration(Math.max(0, time), 'seconds');
     const d = Math.floor(t.asDays());
     const h = t.hours();
     const m = t.minutes();
     const s = t.seconds();
-    const text = `${d > 0 ? `${d}j ` : ''}${h > 0 ? `${h}h ` : ''}${m > 0 ? `${m}min ` : ''}${d === 0 && h === 0 ? `${s}s` : ''}`;
+    const text = `${d > 0 ? `${d}${localize(hass, 'unit.day')} ` : ''}${h > 0 ? `${h}h ` : ''}${m > 0 ? `${m}min ` : ''}${d === 0 && h === 0 ? `${s}s` : ''}`;
     return text.trim() || '0s';
 }
 
 const renderTime = (
     time: number,
     condition: ThreedyCondition,
-    config: ThreedyConfig
+    config: ThreedyConfig,
+    hass: HomeAssistant
 ) => {
     const r = config.round_time;
     switch (condition) {
         case ThreedyCondition.Remaining:
         case ThreedyCondition.Elapsed:
-            return formatDuration(time, r)
+            return formatDuration(time, r, hass)
         case ThreedyCondition.ETA:
             return moment().add(time, 'seconds').format(config.use_24hr === false ? "h:mm a" : "HH:mm")
         default:
@@ -49,10 +52,11 @@ type TimeStatProps = {
     condition: ThreedyCondition
     config: ThreedyConfig,
     direction: number
-    status: string
+    status: string,
+    hass: HomeAssistant
 }
 
-const TimeStat: React.FC<TimeStatProps> = ({name, timeEntity, condition, config, direction, status}) => {
+const TimeStat: React.FC<TimeStatProps> = ({name, timeEntity, condition, config, direction, status, hass}) => {
     const totalSeconds = getTotalSeconds(timeEntity);
     const [ time, setTime ] = useState<number>(totalSeconds || 0);
     // count between two refreshes only while really printing (not paused)
@@ -70,7 +74,7 @@ const TimeStat: React.FC<TimeStatProps> = ({name, timeEntity, condition, config,
     return (
         <Stat
             name={name}
-            value={ showEmpty ? "-" : renderTime(time, condition, config) }
+            value={ showEmpty ? "-" : renderTime(time, condition, config, hass) }
         />
     )
 }

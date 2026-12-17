@@ -14,6 +14,7 @@ import Camera from "../Camera";
 import { percentComplete } from "../Stats/utils";
 import { printerState, statusInfo, isJobRunning } from '../../Utils/Status';
 import Actions from '../Actions';
+import { localize } from '../../Translations';
 
 // three.js is big: only downloaded when the 3D view is enabled
 const Twin3D = React.lazy(() => import(/* webpackChunkName: "twin3d" */ '../Twin3D'));
@@ -54,7 +55,7 @@ const Card = ({ }) => {
 
     // never crash when the integration is offline / not loaded yet
     const state = printerState(hass, config);
-    const status = statusInfo(state);
+    const status = statusInfo(hass, state);
     const light_on = config.light_entity ? (hass.states[config.light_entity] || {state: 'off'}).state === 'on' : false;
 
     const neumorphicShadow = hass.themes && hass.themes.darkMode ? '-5px -5px 8px rgba(50, 50, 50,.2),5px 5px 8px rgba(0,0,0,.08)' : '-4px -4px 8px rgba(255,255,255,.5),5px 5px 8px rgba(0,0,0,.03)'
@@ -111,7 +112,7 @@ const Card = ({ }) => {
                                 backgroundColor: statusColor
                             }}
                         />
-                        <p style={{ ...styles.HeaderText }}>{ config.name || '(sans nom)' }</p>
+                        <p style={{ ...styles.HeaderText }}>{ config.name || localize(hass, 'card.no_name') }</p>
                         <p style={{ ...styles.HeaderStatus, color: statusColor }}>{ status.label }</p>
                     </button>
 
@@ -172,7 +173,7 @@ const Card = ({ }) => {
 
                 {
                     config.twin_3d && !hidden ? (
-                        <React.Suspense fallback={<p style={{ opacity: 0.6 }}>Chargement de la vue 3D…</p>}>
+                        <React.Suspense fallback={<p style={{ opacity: 0.6 }}>{ localize(hass, 'twin.loading_view') }</p>}>
                             <Twin3D />
                         </React.Suspense>
                     ) : null

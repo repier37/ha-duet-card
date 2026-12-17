@@ -2,17 +2,17 @@ import React, { useContext, useState } from 'react';
 import { IoPause, IoPlay, IoStop } from 'react-icons/io5';
 import ThreedyContext from '../../Contexts/ThreedyContext';
 import { getEntity } from '../../Utils/HomeAssistant';
+import { localize, TextKey } from '../../Translations';
 
 /**
  * Pause / resume / cancel, using the button entities of hass-Duet3D >= 0.2.0
  * (button.<name>_pause, _resume, _cancel). A button is shown only when its
  * entity exists and is usable in the current state.
  */
-const ACTIONS = [
-    { suffix: 'pause',  label: 'Pause',   Icon: IoPause, confirm: undefined },
-    { suffix: 'resume', label: 'Reprendre', Icon: IoPlay, confirm: undefined },
-    { suffix: 'cancel', label: 'Annuler', Icon: IoStop,
-      confirm: "Annuler l'impression en cours ? Elle ne pourra pas être reprise." },
+const ACTIONS: { suffix: string, label: TextKey, Icon: typeof IoPause, confirm?: TextKey }[] = [
+    { suffix: 'pause',  label: 'action.pause',  Icon: IoPause },
+    { suffix: 'resume', label: 'action.resume', Icon: IoPlay },
+    { suffix: 'cancel', label: 'action.cancel', Icon: IoStop, confirm: 'action.cancel_confirm' },
 ];
 
 const styles = {
@@ -53,7 +53,7 @@ const Actions = () => {
     if (buttons.length === 0) return null;
 
     const press = async (action) => {
-        if (action.confirm && !window.confirm(action.confirm)) return;
+        if (action.confirm && !window.confirm(localize(hass, action.confirm))) return;
         setBusy(true);
         try {
             await hass.callService('button', 'press', { entity_id: action.entity.entity_id });
@@ -75,7 +75,7 @@ const Actions = () => {
                     disabled={busy}
                     onClick={() => press(action)}
                 >
-                    <action.Icon /> {action.label}
+                    <action.Icon /> {localize(hass, action.label)}
                 </button>
             ))}
         </div>

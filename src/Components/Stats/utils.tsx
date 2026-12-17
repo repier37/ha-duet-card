@@ -3,6 +3,7 @@ import {HomeAssistant, ThreedyCondition, ThreedyConfig} from "../../types";
 import TemperatureStat from "./TemperatureStat";
 import { getEntity } from '../../Utils/HomeAssistant';
 import { printerState, statusInfo } from '../../Utils/Status';
+import { localize } from '../../Translations';
 import Stat from "./Stat";
 import TimeStat from "./TimeStat";
 
@@ -95,60 +96,63 @@ const renderCondition = (
     switch (condition) {
         case ThreedyCondition.Status:
             return (
-                <Stat key={condition} name={"État"} value={statusInfo(printerStatus).label} />
+                <Stat key={condition} name={localize(hass, 'stat.status')} value={statusInfo(hass, printerStatus).label} />
             )
         case ThreedyCondition.ETA:
             return (
                 <TimeStat
                     key={condition}
-                    name={"Fin prévue"}
+                    name={localize(hass, 'stat.eta')}
                     timeEntity={ getEntity(hass, getEntityName(config, ThreedyCondition.Remaining)) }
                     condition={condition}
                     config={config}
                     direction={0}
                     status={printerStatus}
+                    hass={hass}
                 />
             )
         case ThreedyCondition.Elapsed:
             return (
                 <TimeStat
                     key={condition}
-                    name={"Écoulé"}
+                    name={localize(hass, 'stat.elapsed')}
                     timeEntity={ getEntity(hass, getEntityName(config, condition)) }
                     condition={condition}
                     config={config}
                     direction={1}
                     status={printerStatus}
+                    hass={hass}
                 />
             )
         case ThreedyCondition.Remaining:
             return (
                 <TimeStat
                     key={condition}
-                    name={"Restant"}
+                    name={localize(hass, 'stat.remaining')}
                     timeEntity={ getEntity(hass, getEntityName(config, condition)) }
                     condition={condition}
                     config={config}
                     direction={-1}
                     status={printerStatus}
+                    hass={hass}
                 />
             )
         case ThreedyCondition.Bed:
-            return renderTemperature(hass, config, condition, "Plateau");
+            return renderTemperature(hass, config, condition, localize(hass, 'stat.bed'));
         case ThreedyCondition.Hotend:
-            return renderTemperature(hass, config, condition, "Buse");
+            return renderTemperature(hass, config, condition, localize(hass, 'stat.hotend'));
         case ThreedyCondition.Hotend2:
-            return renderTemperature(hass, config, condition, "Buse 2");
+            return renderTemperature(hass, config, condition, localize(hass, 'stat.hotend2'));
         case ThreedyCondition.Layer: {
             const layer = numericState(hass, getEntityName(config, 'Layer'));
             const total = numericState(hass, getEntityName(config, 'TotalLayers'));
             const value = layer === undefined ? '-' : total ? `${layer} / ${total}` : `${layer}`;
-            return <Stat key={condition} name={"Couche"} value={value} />
+            return <Stat key={condition} name={localize(hass, 'stat.layer')} value={value} />
         }
         case ThreedyCondition.File: {
             const entity = getEntity(hass, getEntityName(config, 'File'));
             const value = entity && entity.state !== 'unavailable' && entity.state !== 'unknown' ? entity.state : '-';
-            return <Stat key={condition} name={"Fichier"} value={value} />
+            return <Stat key={condition} name={localize(hass, 'stat.file')} value={value} />
         }
         default:
             return null;

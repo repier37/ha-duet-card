@@ -5,6 +5,7 @@ import { getEntityName, numericState } from '../Stats/utils';
 import { printerState, isJobRunning } from '../../Utils/Status';
 import { TwinScene, Toolpath, parseToolpath, Volume } from './Scene';
 import { filamentColor, bedColor } from '../../Utils/Material';
+import { localize } from '../../Translations';
 
 /**
  * Digital twin: the part being printed in 3D, from the toolpath served by
@@ -75,22 +76,22 @@ const Twin3D = () => {
     // download the toolpath once per file
     useEffect(() => {
         if (!url) {
-            setMessage("L'intégration Duet3D 0.3.0 ou plus est nécessaire");
+            setMessage(localize(hass, 'twin.integration_required'));
             return;
         }
-        if (status === 'loading') { setMessage('Lecture du G-code sur la Duet…'); return; }
-        if (status === 'error') { setMessage('G-code illisible'); return; }
-        if (status !== 'ready') { setMessage('Aucune impression'); return; }
+        if (status === 'loading') { setMessage(localize(hass, 'twin.reading_gcode')); return; }
+        if (status === 'error') { setMessage(localize(hass, 'twin.unreadable_gcode')); return; }
+        if (status !== 'ready') { setMessage(localize(hass, 'twin.no_print')); return; }
         if (toolpath && toolpath.file === file) return;
         let cancelled = false;
-        setMessage('Chargement de la pièce…');
+        setMessage(localize(hass, 'twin.loading_part'));
         download(hass, url)
             .then(buffer => {
                 if (cancelled) return;
                 setToolpath(parseToolpath(buffer));
                 setMessage(undefined);
             })
-            .catch(err => !cancelled && setMessage(`Pièce indisponible (${err.message})`));
+            .catch(err => !cancelled && setMessage(localize(hass, 'twin.part_unavailable', { error: err.message })));
         return () => { cancelled = true; };
     }, [url, status, file]);
 
